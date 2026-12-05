@@ -135,7 +135,7 @@ private func handle(_ request: [String: Any]?, canReply: Bool) -> String {
     guard let source = InputSourceManager.getInputSource(name: id) else {
         return "Input source \(id) does not exist!"
     }
-    if source.isCJKV {
+    if source.isInputMethod {
         if selectInFocusedApp(source.tisInputSource) { return "ok" }
         if canReply { return "fallback" }
     }
