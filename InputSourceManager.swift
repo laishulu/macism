@@ -16,14 +16,10 @@ class InputSource: Equatable {
         return tisInputSource.id
     }
 
-    var isCJKV: Bool {
-        if let lang = tisInputSource.sourceLanguages.first {
-            return lang == "ko" ||
-                   lang == "ja" ||
-                   lang == "vi" ||
-                   lang.hasPrefix("zh")
-        }
-        return false
+    var isInputMethod: Bool {
+        let type = tisInputSource.type
+        return type == (kTISTypeKeyboardInputMode as String) ||
+               type == (kTISTypeKeyboardInputMethodWithoutModes as String)
     }
 
     init(tisInputSource: TISInputSource) {
@@ -33,7 +29,7 @@ class InputSource: Equatable {
     func select() {
         // Before the already-selected check: after a broken switch the menu
         // bar shows this source while the focused app still types latin.
-        if self.isCJKV && InputSourceManager.useTSM &&
+        if self.isInputMethod && InputSourceManager.useTSM &&
             selectInFocusedApp(tisInputSource) {
             return
         }
@@ -45,8 +41,8 @@ class InputSource: Equatable {
 
         TISSelectInputSource(tisInputSource)
 
-        // fcitx and non-CJKV don't need special treat
-        if !self.isCJKV {
+        // Keyboard layouts and palettes don't need the TemporaryWindow workaround.
+        if !self.isInputMethod {
             return
         }
 
@@ -105,6 +101,10 @@ extension TISInputSource {
 
     var id: String {
         return getProperty(kTISPropertyInputSourceID) as! String
+    }
+
+    var type: String {
+        return getProperty(kTISPropertyInputSourceType) as? String ?? ""
     }
 
     var category: String {
